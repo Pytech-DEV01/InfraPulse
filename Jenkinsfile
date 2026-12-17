@@ -66,21 +66,7 @@ pipeline {
             steps {
                 echo 'Verifying live Flask /health endpoint...'
                 bat '''
-                    powershell -NoProfile -Command ^
-                    "$maxRetries = 10; $delay = 3; $healthy = $false; ^
-                    for ($i = 1; $i -le $maxRetries; $i++) { ^
-                        try { ^
-                            $res = Invoke-RestMethod -Uri '%HEALTH_URL%' -TimeoutSec 5; ^
-                            if ($res.status -eq 'Online' -and $res.health_status -eq 'healthy') { ^
-                                Write-Host ('Health check passed on attempt ' + $i + ': ' + ($res | ConvertTo-Json -Compress)); ^
-                                $healthy = $true; break ^
-                            } ^
-                        } catch { ^
-                            Write-Host ('Attempt ' + $i + ' waiting for service...') ^
-                        } ^
-                        Start-Sleep -Seconds $delay ^
-                    } ^
-                    if (-not $healthy) { Write-Error 'Application health verification failed!'; exit 1 }"
+                    powershell -NoProfile -NonInteractive -Command "$maxRetries=10; $delay=3; $healthy=$false; for ($i=1; $i -le $maxRetries -and -not $healthy; $i++) { try { $res=Invoke-RestMethod -Uri '%HEALTH_URL%' -TimeoutSec 5; if ($res.status -eq 'Online' -and $res.health_status -eq 'healthy') { Write-Host ('Health check passed on attempt ' + $i + ': ' + ($res | ConvertTo-Json -Compress)); $healthy=$true } } catch { Write-Host ('Attempt ' + $i + ' waiting for service...') }; if (-not $healthy) { Start-Sleep -Seconds $delay } }; if (-not $healthy) { Write-Error 'Application health verification failed'; exit 1 }"
                 '''
             }
         }
