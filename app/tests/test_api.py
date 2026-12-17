@@ -6,7 +6,12 @@ from unittest.mock import patch
 import pytest
 
 from app import create_app
-from app.routes.api import WINDOWS_CPU, WINDOWS_DISK, WINDOWS_MEMORY
+from app.routes.api import (
+    WINDOWS_CPU,
+    WINDOWS_DISK,
+    WINDOWS_MEMORY,
+    WINDOWS_UPTIME,
+)
 from app.services.jenkins import JenkinsClient
 
 
@@ -35,7 +40,7 @@ class OverviewPrometheus:
             WINDOWS_DISK: 73.0,
             "sum(rate(windows_net_bytes_received_total[5m]))": 2048,
             "sum(rate(windows_net_bytes_sent_total[5m]))": 1024,
-            "windows_system_system_up_time": 86400,
+            WINDOWS_UPTIME: 86400,
             "sum(rate(app_requests_total[5m]))": 2.0,
             "sum(rate(app_errors_total[5m]))": 0.1,
             "sum(rate(app_request_latency_seconds_sum[5m]))": 0.08,
@@ -79,6 +84,35 @@ def test_monitoring_api_reports_unavailable_sources_without_fabricating_values(c
     invalid_range = client.get("/api/infrastructure?range=7d")
     assert invalid_range.status_code == 400
     assert "range must be one of" in invalid_range.get_json()["error"]
+
+
+def test_infrastructure_uses_windows_exporter_cpu_and_boot_time_metrics(client):
+    class WindowsExporterPrometheus:
+        def __init__(self):
+            self.expressions = []
+
+        def query(self, expression):
+            self.expressions.append(expression)
+            if "windows_cpu_time_seconds_total" in expression:
+                return _vector(37.5)
+            if expression == WINDOWS_UPTIME:
+                return _vector(7200)
+            return []
+
+        def query_range(self, _expression, _start, _end, _step):
+            del _expression, _start, _end, _step
+            return []
+
+    prometheus = WindowsExporterPrometheus()
+    with patch("app.routes.api._prometheus", return_value=prometheus):
+        response = client.get("/api/infrastructure?range=15m")
+
+    assert response.status_code == 200
+    summary = response.get_json()["summary"]
+    assert summary["cpu_percent"] == 37.5
+    assert summary["uptime_seconds"] == 7200
+    assert any("windows_cpu_time_seconds_total" in query for query in prometheus.expressions)
+    assert WINDOWS_UPTIME in prometheus.expressions
 
 
 def test_range_api_omits_prometheus_nan_and_infinite_samples(client):

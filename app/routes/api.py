@@ -31,8 +31,9 @@ TIME_RANGES = {
     "24h": (86400, 600),
 }
 WINDOWS_CPU = (
-    '100 * (1 - avg(rate(windows_cpu_time_total{mode="idle"}[1m])))'
+    '100 * (1 - avg(rate(windows_cpu_time_seconds_total{mode="idle"}[1m])))'
 )
+WINDOWS_UPTIME = "time() - windows_system_boot_time_timestamp"
 WINDOWS_MEMORY = (
     "100 * (1 - windows_memory_available_bytes / "
     "(windows_memory_physical_total_bytes or windows_cs_physical_memory_bytes))"
@@ -136,7 +137,7 @@ def _infrastructure_summary(client: PrometheusClient) -> dict[str, Any]:
         "disk_percent": _instant(client, WINDOWS_DISK),
         "network_received_bytes_per_second": _instant(client, WINDOWS_RX),
         "network_sent_bytes_per_second": _instant(client, WINDOWS_TX),
-        "uptime_seconds": _instant(client, "windows_system_system_up_time"),
+        "uptime_seconds": _instant(client, WINDOWS_UPTIME),
         "source": "windows-exporter",
     }
 
