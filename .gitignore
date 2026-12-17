@@ -1,0 +1,19 @@
+# Python virtual environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Environment & IDE files
+.env
+/data/
+instance/
+.vscode/
+.idea/
+
+# OS & test artifacts
+.DS_Store
+Thumbs.db
+test-results.xml
+*.log

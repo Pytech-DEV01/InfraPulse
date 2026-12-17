@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1020">
+    <title>InfraPulse | Observability</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%237c5cfc'/%3E%3Cpath d='M7 22h7l4-11 7 19 4-11h4' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script defer src="{{ url_for('static', filename='js/app.js') }}"></script>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+            <a class="brand" href="/" aria-label="InfraPulse home">
+                <span class="brand-mark"><i data-lucide="activity"></i></span>
+                <span class="brand-copy"><strong>InfraPulse</strong><small>OBSERVABILITY CLOUD</small></span>
+            </a>
+
+            <div class="nav-caption">WORKSPACE</div>
+            <nav class="primary-nav">
+                <button class="nav-item active" data-page="overview"><i data-lucide="layout-dashboard"></i><span>Overview</span><kbd>01</kbd></button>
+                <button class="nav-item" data-page="infrastructure"><i data-lucide="server"></i><span>Infrastructure</span><kbd>02</kbd></button>
+                <button class="nav-item" data-page="containers"><i data-lucide="boxes"></i><span>Containers</span><kbd>03</kbd></button>
+                <button class="nav-item" data-page="application"><i data-lucide="gauge"></i><span>Application</span><kbd>04</kbd></button>
+                <button class="nav-item" data-page="cicd"><i data-lucide="git-branch"></i><span>CI / CD</span><kbd>05</kbd></button>
+                <button class="nav-item" data-page="alerts"><i data-lucide="bell-ring"></i><span>Alerts</span><span class="nav-count" id="nav-alert-count">—</span></button>
+                <button class="nav-item" data-page="logs"><i data-lucide="scroll-text"></i><span>Logs explorer</span><kbd>07</kbd></button>
+                <button class="nav-item" data-page="reports"><i data-lucide="chart-no-axes-combined"></i><span>Reports</span><kbd>08</kbd></button>
+                <button class="nav-item" data-page="settings"><i data-lucide="settings-2"></i><span>Settings</span><kbd>09</kbd></button>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="workspace-card">
+                    <span class="workspace-icon"><i data-lucide="radio-tower"></i></span>
+                    <span><strong>Local workspace</strong><small id="connection-label">Connecting to Prometheus</small></span>
+                    <span class="connection-dot" id="connection-dot"></span>
+                </div>
+                <div class="sidebar-foot"><span>InfraPulse</span><span>v2.0</span></div>
+            </div>
+        </aside>
+
+        <div class="mobile-scrim" id="mobile-scrim"></div>
+        <section class="main-column">
+            <header class="topbar">
+                <div class="topbar-title">
+                    <button class="icon-button mobile-menu" id="menu-button" aria-label="Open navigation"><i data-lucide="menu"></i></button>
+                    <div><p class="eyebrow" id="page-eyebrow">COMMAND CENTER</p><h1 id="page-title">Overview</h1></div>
+                </div>
+                <div class="topbar-actions">
+                    <label class="select-wrap range-control"><i data-lucide="calendar-clock"></i>
+                        <select id="time-range" aria-label="Chart time range">
+                            <option value="15m">Last 15 minutes</option>
+                            <option value="1h" selected>Last hour</option>
+                            <option value="6h">Last 6 hours</option>
+                            <option value="24h">Last 24 hours</option>
+                        </select>
+                    </label>
+                    <label class="select-wrap refresh-control"><i data-lucide="timer"></i>
+                        <select id="refresh-cadence" aria-label="Automatic refresh interval">
+                            <option value="0">Paused</option>
+                            <option value="15">15 sec</option>
+                            <option value="30">30 sec</option>
+                            <option value="60">60 sec</option>
+                        </select>
+                    </label>
+                    <button class="icon-button" id="refresh-button" aria-label="Refresh dashboard" title="Refresh now"><i data-lucide="refresh-cw"></i></button>
+                    <button class="icon-button notification-button" id="notification-button" aria-label="Notifications" title="Recent alerts"><i data-lucide="bell"></i><span class="notification-dot hidden" id="notification-dot"></span></button>
+                    <button class="icon-button" id="theme-button" aria-label="Switch color theme" title="Switch theme"><i data-lucide="sun-moon"></i></button>
+                    <div class="notification-popover hidden" id="notification-popover" role="dialog" aria-label="Recent alerts"></div>
+                </div>
+            </header>
+            <main id="page-content" class="page-content" tabindex="-1" aria-live="polite">
+                <div class="loading-state"><span class="spinner"></span><span>Connecting to live telemetry…</span></div>
+            </main>
+            <footer class="app-footer"><span>InfraPulse Observability Platform</span><span id="last-updated">Waiting for first sync</span></footer>
+        </section>
+    </div>
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

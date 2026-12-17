@@ -1,0 +1,18 @@
+# Exclude non-application files from the Flask Docker build context
+.git/
+.gitignore
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+data/
+*.sqlite3
+**/__pycache__/
+**/*.pyc
+**/.pytest_cache/
+Jenkinsfile
+README.md
+docker-compose.yml
+prometheus/
+grafana/

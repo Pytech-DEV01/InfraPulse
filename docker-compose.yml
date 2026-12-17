@@ -1,0 +1,109 @@
+# Multi-container orchestration for Automated Infrastructure & Application Health Dashboard
+# Ports chosen to avoid conflict with Jenkins (8080):
+#   - Flask App (host): 5001 -> container port 5000
+#   - Prometheus:       9090
+#   - Grafana:          3000
+#   - cAdvisor (host):  8082 -> container port 8080
+#   - Windows Exporter: 9182 (native Windows service scraped via host.docker.internal:9182)
+
+services:
+  flask-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: devops-health-dashboard:latest
+    container_name: devops-flask-app
+    ports:
+      - "5001:5000"
+    environment:
+      APP_NAME: InfraPulse Observability Platform
+      APP_VERSION: 2.0.0
+      PROMETHEUS_URL: http://prometheus:9090
+      PROMETHEUS_TIMEOUT_SECONDS: ${PROMETHEUS_TIMEOUT_SECONDS:-3}
+      DATA_DIR: /data
+      CPU_ALERT_THRESHOLD: ${CPU_ALERT_THRESHOLD:-85}
+      MEMORY_ALERT_THRESHOLD: ${MEMORY_ALERT_THRESHOLD:-85}
+      DISK_ALERT_THRESHOLD: ${DISK_ALERT_THRESHOLD:-90}
+      ERROR_RATE_ALERT_THRESHOLD: ${ERROR_RATE_ALERT_THRESHOLD:-5}
+      JENKINS_URL: ${JENKINS_URL:-}
+      JENKINS_USER: ${JENKINS_USER:-}
+      JENKINS_API_TOKEN: ${JENKINS_API_TOKEN:-}
+      JENKINS_TIMEOUT_SECONDS: ${JENKINS_TIMEOUT_SECONDS:-5}
+    volumes:
+      - infrapulse_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - monitoring
+
+  prometheus:
+    image: prom/prometheus:v2.53.3
+    container_name: devops-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--web.enable-lifecycle"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - flask-app
+    restart: unless-stopped
+    networks:
+      - monitoring
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: devops-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/var/lib/grafana/dashboards/infrastructure-dashboard.json
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+    networks:
+      - monitoring
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    container_name: devops-cadvisor
+    privileged: true
+    ports:
+      # Use host port 8082 to avoid conflicts with existing host services.
+      - "8082:8080"
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    restart: unless-stopped
+    networks:
+      - monitoring
+
+volumes:
+  prometheus_data:
+  grafana_data:
+  infrapulse_data:
+
+networks:
+  monitoring:
+    driver: bridge
