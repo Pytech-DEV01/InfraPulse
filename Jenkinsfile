@@ -21,7 +21,7 @@ pipeline {
         stage('2. Validate Docker Compose Config') {
             steps {
                 echo 'Validating docker-compose.yml syntax and service configuration...'
-                bat 'docker compose config -q'
+                bat 'docker-compose config -q'
             }
         }
 
@@ -49,7 +49,7 @@ pipeline {
         stage('5. Build Docker Image') {
             steps {
                 echo 'Building Flask application Docker image and verifying container tests...'
-                bat 'docker compose build flask-app'
+                bat 'docker-compose build flask-app'
                 bat 'docker run --rm %APP_IMAGE% pytest -v'
             }
         }
@@ -57,7 +57,7 @@ pipeline {
         stage('6. Deploy via Docker Compose') {
             steps {
                 echo 'Deploying full monitoring and application stack using Docker Compose...'
-                bat 'docker compose up -d --remove-orphans'
+                bat 'docker-compose up -d --remove-orphans'
             }
         }
 
