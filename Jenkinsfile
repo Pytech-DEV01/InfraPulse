@@ -8,6 +8,7 @@ pipeline {
         APP_IMAGE = "devops-health-dashboard:latest"
         HEALTH_URL = "http://localhost:5001/health"
         VENV_DIR = ".venv"
+        COMPOSE_PROJECT_NAME = "devops-health-dashboard"
     }
 
     stages {

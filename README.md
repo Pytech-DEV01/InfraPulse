@@ -174,4 +174,4 @@ Then open the dashboard and use each navigation item. Verify that:
 
 ## Jenkins pipeline
 
-The existing `Jenkinsfile` validates Compose, installs the Python dependencies, runs the same tests locally and in the built image, deploys the stack, then checks `http://localhost:5001/health`. Configure the Jenkins Windows service to access Docker Desktop. Jenkins monitoring credentials for the dashboard are a separate `.env` configuration.
+The existing `Jenkinsfile` validates Compose, installs the Python dependencies, runs the same tests locally and in the built image, deploys the stack, then checks `http://localhost:5001/health`. It sets `COMPOSE_PROJECT_NAME=devops-health-dashboard` so Jenkins reuses the existing local InfraPulse Compose project and its named volumes instead of creating a second stack with conflicting fixed container names and host ports. This assumes Jenkins deploys to the same Docker Desktop engine as the running dashboard. Configure the Jenkins Windows service to access Docker Desktop. Jenkins monitoring credentials for the dashboard are a separate `.env` configuration.
