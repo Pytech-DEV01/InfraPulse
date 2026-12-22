@@ -69,24 +69,6 @@ Prometheus scrapes `host.docker.internal:9182`. If the service is running but th
 New-NetFirewallRule -DisplayName "Prometheus Windows Exporter 9182" -Direction Inbound -LocalPort 9182 -Protocol TCP -Action Allow
 ```
 
-### Jenkins
-
-Copy `.env.example` to `.env` and set `JENKINS_URL`, `JENKINS_USER`, and `JENKINS_API_TOKEN`. Use a Jenkins API token, not an account password. For Jenkins running on the Windows host, the default example URL uses `host.docker.internal`. `.env` is ignored by Git and excluded from the Docker build context. Credentials are only sent from the backend to the configured same-origin Jenkins server; they are never returned to the browser.
-
-The Jenkins integration is read-only. Workflow stage details require the Pipeline Stage View API (`wfapi`) to be available. If Jenkins is not configured or cannot be reached, the UI says so and does not invent build records.
-
-## Run with Docker Compose (PowerShell)
-
-From the existing project directory:
-
-```powershell
-Set-Location 'C:\Users\Vinay V\Downloads\InfraPulse\DevOps-Health-Dashboard'
-Copy-Item .env.example .env
-notepad .env
-docker compose config -q
-docker compose up -d --build
-docker compose ps
-```
 
 InfraPulse publishes Flask on host port **5001** and cAdvisor on **8082** to avoid conflicting with existing local services; the container ports remain 5000 and 8080. Prometheus continues to scrape the services on the Compose network.
 
